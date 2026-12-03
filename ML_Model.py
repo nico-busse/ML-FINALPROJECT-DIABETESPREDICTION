@@ -1,5 +1,6 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
 
 df = pd.read_csv("diabetes_binary_health_indicators_BRFSS2015.csv")
 
@@ -36,16 +37,21 @@ for feature, (_min, _max) in non_bin_feats.items():
     df = df[valid_features]
 
 # Splitting the dataset between the features and the labels for each item
-
 features = df.drop(columns="Diabetes_binary")
 labels = df["Diabetes_binary"]
 
+"Adding extra features before creating testing and validation sets"
+"These features indicate high amounts of physical or mental health"
+
+features["PoorPhysHealth"] = df["PhysHealth"].between(15, 30).asType(int)
+features["PoorMentHealth"] = df["MentHealth"].between(15, 30).asType(int)
+
+# Creating the testing set 
 X_train, X_test, y_train, y_test = train_test_split(
     features, labels, test_size=0.15, stratify=labels, random_state=42
 )
 
 # Creating the validation set 
-
 features = X_train
 labels = y_train
 
@@ -53,3 +59,10 @@ X_train, val_train, y_train, val_test = train_test_split(
     features, labels, test_size=0.15, stratify=labels, random_state=42
 )
 
+# Feature Engineering
+
+# Scaling non-binary features
+for feature in non_bin_feats: 
+    scaler = StandardScaler().fit_transform(X_train[[feature]])
+    X_train[feature] = scaler
+    
