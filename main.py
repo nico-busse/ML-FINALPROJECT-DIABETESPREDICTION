@@ -32,6 +32,10 @@ def Build_ML_Model(model, X_train, y_train, X_val, y_val, cw):
         return build_best_adaboost(X_train, y_train, X_val, y_val, cw)
     elif model == "RandomForest":
         return build_best_rf(X_train, y_train, X_val, y_val, cw)
+    elif model == "Dummy":
+        return build_best_dummy(X_train, y_train)
+    else:
+        raise ValueError(f"Unknown model: {model}")
     
 # PR-AUC, Recall, Precision, F1, Accuracy --> All in a readable format
 def evaluation(X_val, y_val, model_name, model, method):
@@ -86,7 +90,7 @@ def evaluation(X_val, y_val, model_name, model, method):
 def main():
     X_train, X_val, X_test, y_train, y_val, y_test = load_and_split()
 
-    imbalance_methods = ["UnderSampling", "OverSampling", "SMOTE_NC", "ClassWeights"]
+    imbalance_methods = ["UnderSampling", "OverSampling", "SMOTE_NC", "ClassWeights", "None"]
     models = ["RandomForest", "LogisticRegression", "LinearSVM", "AdaBoost"]
 
     # The results wll be appended as the program runs
