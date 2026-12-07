@@ -8,9 +8,10 @@ from imblearn.over_sampling import RandomOverSampler, SMOTENC
 
 # Machine Learning models
 from svm import build_best_svm
-from randforest import build_best_randforest
+from randfor import build_best_randforest
 from logreg import build_best_lr
 from adaboost import build_best_adaboost
+from dummy import build_best_dummy
 
 # Modules needed for evaluation
 import numpy as np
@@ -22,7 +23,6 @@ from sklearn.metrics import (
     accuracy_score, )
 from sklearn.metrics import precision_recall_curve
 
-
 def Build_ML_Model(model, X_train, y_train, X_val, y_val, cw): 
     if model == "RandomForest":
         return build_best_randforest(X_train, y_train, X_val, y_val, cw)
@@ -30,8 +30,10 @@ def Build_ML_Model(model, X_train, y_train, X_val, y_val, cw):
         return build_best_lr(X_train, y_train, X_val, y_val, cw)
     elif model == "LinearSVM": 
         return build_best_svm(X_train, y_train, X_val, y_val, cw)
-    else: 
+    elif model == "AdaBoost":
         return build_best_adaboost(X_train, y_train, X_val, y_val, cw)
+    else:
+        return build_best_dummy(X_train, y_train)
     
 # PR-AUC, Recall, Precision, F1, Accuracy --> All in a readable format
 def evaluation(X_val, y_val, model_name, model, method):
@@ -86,8 +88,8 @@ def evaluation(X_val, y_val, model_name, model, method):
 def main():
     X_train, X_val, X_test, y_train, y_val, y_test = load_and_split()
 
-    imbalance_methods = ["UnderSampling", "OverSampling", "SMOTE_NC", "ClassWeights"]
-    models = ["RandomForest", "LogisticRegression", "LinearSVM", "AdaBoost"]
+    imbalance_methods = ["UnderSampling", "OverSampling", "SMOTE_NC", "ClassWeights", "None"]
+    models = ["RandomForest", "LogisticRegression", "LinearSVM", "AdaBoost", "Dummy"]
 
     # The results wll be appended as the program runs
     with open("results.csv", "w", newline="", encoding="utf-8") as results:
@@ -121,8 +123,9 @@ def main():
                     temp_X, temp_y = RandomOverSampler(random_state=42).fit_resample(X_train, y_train)
                 elif method == "SMOTE_NC": 
                     temp_X, temp_y = SMOTENC(categorical_features=categorical, random_state=42).fit_resample(X_train, y_train)
-                else: 
+                elif method == "ClassWeights": 
                     class_weight="balanced"
+                # If "None" is the balancing method, then don't apply any method
 
                 curr_model = Build_ML_Model(model, temp_X, temp_y, X_val, y_val, class_weight)
                 # Training the model
