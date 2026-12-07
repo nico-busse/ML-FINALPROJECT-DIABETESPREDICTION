@@ -52,6 +52,16 @@ def load_and_split(csv_path=CSV_PATH, non_bin_feats=NON_BIN_FEATS,
     features["PoorPhysHealth"] = df["PhysHlth"].between(15, 30).astype(int)
     features["PoorMentHealth"] = df["MentHlth"].between(15, 30).astype(int)
 
+    features["InactiveObese"] = (df["BMI"] >= 30) & (df["PhysActivity"] == 0).astype(int)
+    features["LowIncomeNoHealthcare"] = ((df["Income"] <= 3) & (df["AnyHealthcare"] == 0)).astype(int)
+    cardio_features = [
+        "HighBP",
+        "HighChol",
+        "HeartDiseaseorAttack",
+        "Stroke"
+    ]
+    features["CardioRiskCount"] = df[cardio_features].sum(axis=1).astype(int)
+
     # Test split, then validation split from the remainder
     X_trainval, X_test, y_trainval, y_test = train_test_split(
         features, labels, test_size=0.15, stratify=labels, random_state=random_state
