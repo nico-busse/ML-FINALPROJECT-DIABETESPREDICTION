@@ -1,11 +1,6 @@
-<<<<<<< HEAD
 from sklearn.metrics import average_precision_score
 from sklearn.ensemble import RandomForestClassifier
-=======
-from sklearn.metrics import classification_report, average_precision_score
-from sklearn.ensemble import RandomForestClassifier
 
->>>>>>> 7afedfd (bug fixes and minor changes in randfor and main, adaboost, compare_models, and beginning of feature_analysis.py)
 def prc(model, X, y, name):
     prc = average_precision_score(y, model.predict_proba(X)[:, 1])
     return prc
