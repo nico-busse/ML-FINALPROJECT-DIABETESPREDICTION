@@ -8,7 +8,7 @@ from imblearn.over_sampling import RandomOverSampler, SMOTENC
 
 # Machine Learning models
 from svm import build_best_svm
-from randfor import build_best_randforest
+from randforest import build_best_randforest
 from logreg import build_best_lr
 from adaboost import build_best_adaboost
 from dummy import build_best_dummy
@@ -24,16 +24,12 @@ from sklearn.metrics import (
 from sklearn.metrics import precision_recall_curve
 
 def Build_ML_Model(model, X_train, y_train, X_val, y_val, cw): 
-    if model == "RandomForest":
-        return build_best_randforest(X_train, y_train, X_val, y_val, cw)
-    elif model == "LogisticRegression":
+    if model == "LogisticRegression":
         return build_best_lr(X_train, y_train, X_val, y_val, cw)
     elif model == "LinearSVM": 
         return build_best_svm(X_train, y_train, X_val, y_val, cw)
     elif model == "AdaBoost":
         return build_best_adaboost(X_train, y_train, X_val, y_val, cw)
-    else:
-        return build_best_dummy(X_train, y_train)
     
 # PR-AUC, Recall, Precision, F1, Accuracy --> All in a readable format
 def evaluation(X_val, y_val, model_name, model, method):
@@ -88,7 +84,7 @@ def evaluation(X_val, y_val, model_name, model, method):
 def main():
     X_train, X_val, X_test, y_train, y_val, y_test = load_and_split()
 
-    imbalance_methods = ["UnderSampling", "OverSampling", "SMOTE_NC", "ClassWeights", "None"]
+    imbalance_methods = ["UnderSampling", "OverSampling", "SMOTE_NC", "ClassWeights"]
     models = ["RandomForest", "LogisticRegression", "LinearSVM", "AdaBoost"]
 
     # The results wll be appended as the program runs
@@ -114,6 +110,7 @@ def main():
         for method in imbalance_methods: 
             for model in models:
                 # resetting settings for ML Model building
+                print(f"Running {model} with {method}...", flush=True)
                 class_weight = None
                 temp_X, temp_y = X_train, y_train
 
