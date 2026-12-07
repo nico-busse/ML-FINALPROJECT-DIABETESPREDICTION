@@ -38,7 +38,7 @@ def Build_ML_Model(model, X_train, y_train, X_val, y_val, cw):
 # PR-AUC, Recall, Precision, F1, Accuracy --> All in a readable format
 def evaluation(X_val, y_val, model_name, model, method):
 
-    Prob_Classifiers = ["RandomForest", "LogisticRegression", "AdaBoost"]
+    Prob_Classifiers = ["RandomForest", "LogisticRegression", "AdaBoost", "Dummy"]
     if model_name in Prob_Classifiers:
         # We only want the probs for the positive class, not the negative one
         y_pred = model.predict_proba(X_val)[:, 1]
@@ -89,7 +89,7 @@ def main():
     X_train, X_val, X_test, y_train, y_val, y_test = load_and_split()
 
     imbalance_methods = ["UnderSampling", "OverSampling", "SMOTE_NC", "ClassWeights", "None"]
-    models = ["RandomForest", "LogisticRegression", "LinearSVM", "AdaBoost", "Dummy"]
+    models = ["RandomForest", "LogisticRegression", "LinearSVM", "AdaBoost"]
 
     # The results wll be appended as the program runs
     with open("results.csv", "w", newline="", encoding="utf-8") as results:
@@ -134,6 +134,13 @@ def main():
                 row = evaluation(X_val, y_val, model, curr_model, method)
                 # Appending information to the csv
                 res_csv.writerow(row)
+
+        # The dummy classifier 
+        curr_model = Build_ML_Model("Dummy", X_train, y_train, X_val, y_val, class_weight)
+        curr_model.fit(X_train, y_train)
+        row = evaluation(X_val, y_val, "Dummy", curr_model, "None")
+        res_csv.writerow(row)
+
 
 if __name__ == "__main__":
     main()
