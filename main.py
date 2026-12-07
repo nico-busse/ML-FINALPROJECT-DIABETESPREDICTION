@@ -23,6 +23,9 @@ from sklearn.metrics import (
     accuracy_score, )
 from sklearn.metrics import precision_recall_curve
 
+# Feature analysis script
+from feature_analysis import feature_analysis
+
 def Build_ML_Model(model, X_train, y_train, X_val, y_val, cw): 
     if model == "LogisticRegression":
         return build_best_lr(X_train, y_train, X_val, y_val, cw)
@@ -106,6 +109,9 @@ def main():
         # Writing the cols
         res_csv.writeheader()
 
+        # Needed for feature analysis later
+        rf_model = lr_model = adab_model = svm_model = None
+
         "THIS is for SMOTE_NC; It must be told which columns are categoritcal so that it will not blend those features"
         continuous = ["BMI", "MentHlth", "PhysHlth"]
         categorical = []
@@ -138,11 +144,26 @@ def main():
                 # Appending information to the csv
                 res_csv.writerow(row)
 
+                # Saving the trained classifiers for feature analysis
+                if model == "RandomForest":
+                    rf_model = curr_model
+                elif model == "LogisticRegression":
+                    lr_model = curr_model
+                elif model == "AdaBoost":
+                    adab_model = curr_model
+                elif model == "LinearSVM":
+                    svm_model = curr_model
+                
+
         # The dummy classifier 
         curr_model = Build_ML_Model("Dummy", X_train, y_train, X_val, y_val, class_weight)
         curr_model.fit(X_train, y_train)
         row = evaluation(X_val, y_val, "Dummy", curr_model, "None")
         res_csv.writerow(row)
+
+        # Performing feature analysis
+        feature_analysis(X_train, y_train, X_val, y_val,
+            rf_model, lr_model, adab_model, svm_model)
 
 
 if __name__ == "__main__":
