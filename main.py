@@ -8,7 +8,7 @@ from imblearn.over_sampling import RandomOverSampler, SMOTENC
 
 # Machine Learning models
 from svm import build_best_svm
-from randforest import build_best_randforest
+from randfor import build_best_rf
 from logreg import build_best_lr
 from adaboost import build_best_adaboost
 from dummy import build_best_dummy
@@ -30,6 +30,8 @@ def Build_ML_Model(model, X_train, y_train, X_val, y_val, cw):
         return build_best_svm(X_train, y_train, X_val, y_val, cw)
     elif model == "AdaBoost":
         return build_best_adaboost(X_train, y_train, X_val, y_val, cw)
+    elif model == "RandomForest":
+        return build_best_rf(X_train, y_train, X_val, y_val, cw)
     
 # PR-AUC, Recall, Precision, F1, Accuracy --> All in a readable format
 def evaluation(X_val, y_val, model_name, model, method):
